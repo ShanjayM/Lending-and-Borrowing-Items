@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Items</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>Browse Items</h1>
+            <button class="btn btn-link" id="backDashboardBtn">Back to Dashboard</button>
+        </div>
+        <div id="itemsContainer" class="items-grid">
+            <!-- Items will be loaded here -->
+        </div>
+        <div id="loadingMessage" class="loading">Loading items...</div>
+        <div id="noItemsMessage" class="no-items" style="display: none;">No items available at the moment.</div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const backBtn = document.getElementById('backDashboardBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    if (typeof navigateToDashboard === 'function') {
+                        navigateToDashboard();
+                    } else {
+                        window.location.href = 'user-dashboard.html';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

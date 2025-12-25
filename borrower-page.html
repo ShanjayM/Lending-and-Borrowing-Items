@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrower Page</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        :root {
+            --primary-color: #FFD700; /* Gold */
+            --secondary-color: #000000; /* Black */
+            --background-color: #1a1a1a; /* Dark background */
+            --card-background: #2c2c2c; /* Slightly lighter black for cards */
+            --text-color: #f0f0f0; /* Light text */
+            --subtle-text: #aaaaaa;
+            --border-color: #444444;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center; /* Changed to center for vertical alignment */
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 0; /* Removed default margin */
+        }
+        
+        /* Style for the new item count display */
+        #itemCountDisplay {
+            color: var(--subtle-text);
+            margin: 5px 0 0 0;
+            font-weight: 400;
+            font-size: 1.1em;
+        }
+
+        .profile-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); /* Subtle glow */
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        .profile-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-link {
+            background: none;
+            color: var(--primary-color);
+            text-decoration: none;
+            border: 1px solid var(--primary-color);
+            align-self: flex-start; /* Align button with the top */
+        }
+
+        .btn-link:hover {
+            background-color: rgba(255, 215, 0, 0.1);
+            color: var(--primary-color);
+        }
+
+        /* Item Grid & Cards */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background-color: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.2);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--primary-color);
+        }
+
+        .item-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .item-category {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .item-description {
+            color: var(--subtle-text);
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .item-address, .lender-info {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .item-price {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .item-price.free {
+            color: #32CD32; /* Lime green for 'Free' */
+        }
+
+        .request-btn {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            padding: 12px;
+            margin-top: auto; /* Push button to the bottom */
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s, background-color 0.3s;
+        }
+
+        .request-btn:hover {
+            background-color: #e6b800; /* Darker gold */
+            opacity: 0.9;
+        }
+
+        .loading, .no-items {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+
+        /* Leaflet Map Styling */
+        .item-map-container .btn-small {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border: none;
+            transition: background-color 0.3s;
+        }
+
+        .item-map-container .btn-small:hover {
+            background-color: #e6b800;
+        }
+        
+        /* Ensure map content is visible */
+        .leaflet-container {
+            background-color: var(--background-color);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="profile-icon" id="profileIcon" title="View Profile">
+        <span id="profileIconInitials">U</span>
+    </div>
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Browse Items to Borrow</h1>
+                <h3 id="itemCountDisplay" style="color: var(--subtle-text); margin: 5px 0 0 0; font-weight: 400;">Loading items...</h3>
+            </div>
+            <button class="btn btn-link" id="backDashboardBtn">Back to Dashboard</button>
+        </div>
+        <div id="itemsContainer" class="items-grid">
+            </div>
+        <div id="loadingMessage" class="loading">Loading items...</div>
+        <div id="noItemsMessage" class="no-items" style="display: none;">No items available at the moment.</div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                window.location.href = 'user-login.html';
+                return;
+            }
+
+            const backBtn = document.getElementById('backDashboardBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    window.location.href = 'user-dashboard.html';
+                });
+            }
+
+            loadItems();
+
+            // --- THIS FUNCTION HAS BEEN MODIFIED ---
+            async function loadItems() {
+                // Get the new display element
+                const itemCountDisplay = document.getElementById('itemCountDisplay');
+                
+                try {
+                    const response = await fetch('http://localhost:3000/api/items');
+                    const data = await response.json();
+                    
+                    const container = document.getElementById('itemsContainer');
+                    const loadingMessage = document.getElementById('loadingMessage');
+                    const noItemsMessage = document.getElementById('noItemsMessage');
+
+                    loadingMessage.style.display = 'none';
+
+                    if (data.items && data.items.length > 0) {
+                        // ** Update the count text on success **
+                        const count = data.items.length;
+                        itemCountDisplay.textContent = `Found ${count} item${count > 1 ? 's' : ''} available to borrow.`;
+                        itemCountDisplay.style.color = 'var(--primary-color)'; // Make it look active
+
+                        container.innerHTML = '';
+                        data.items.forEach(item => {
+                            const itemCard = createItemCard(item);
+                            container.appendChild(itemCard);
+                        });
+                    } else {
+                        // ** Update the count text if no items are found **
+                        itemCountDisplay.textContent = 'No items are available at the moment.';
+                        itemCountDisplay.style.color = 'var(--subtle-text)';
+
+                        noItemsMessage.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    document.getElementById('loadingMessage').textContent = 'Error loading items. Please try again.';
+                    
+                    // ** Update the count text on error **
+                    itemCountDisplay.textContent = 'Could not load items.';
+                    itemCountDisplay.style.color = '#FF5555'; // Error color
+                }
+            }
+
+            function createItemCard(item) {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                
+                const imageUrl = item.image_url || 'https://via.placeholder.com/300x200?text=No+Image';
+                const priceDisplay = item.price_per_day === 0 || item.price_per_day === null 
+                    ? '<span class="item-price free">Free</span>' 
+                    : `<span class="item-price">₹${item.price_per_day}/day</span>`;
+                // Escape HTML to prevent XSS
+                const escapeHtml = (text) => {
+                    if (!text) return '';
+                    const div = document.createElement('div');
+                    div.textContent = text;
+                    return div.innerHTML;
+                };
+                
+                const hasLocation = item.latitude && item.longitude;
+                const mapSection = hasLocation ? `
+                    <div class="item-map-container" style="margin: 10px 0;">
+                        <div id="map-${item.id}" class="item-map" style="height: 200px; width: 100%; border-radius: 8px; border: 1px solid var(--primary-color);"></div>
+                        <button class="btn btn-small" onclick="showDirections(${item.id}, ${item.latitude}, ${item.longitude})" style="margin-top: 5px; width: 100%; padding: 8px; font-size: 14px;">Get Directions</button>
+                    </div>
+                ` : '';
+                
+                card.innerHTML = `
+                    <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.product_name || '')}" class="item-image" onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+                    <div class="item-name">${escapeHtml(item.product_name || '')}</div>
+                    <span class="item-category">${escapeHtml(item.category || '')}</span>
+                    <p class="item-description">${escapeHtml(item.description || '')}</p>
+                    <p class="item-address">📍 ${escapeHtml(item.address || '')}</p>
+                    <p class="lender-info"><strong>Lender:</strong> ${escapeHtml(item.lender_name || 'N/A')}</p>
+                    <p class="lender-info"><strong>Contact:</strong> ${escapeHtml(item.lender_phone || 'N/A')}</p>
+                    ${priceDisplay}
+                    ${mapSection}
+                    <button class="request-btn" data-item-id="${item.id || ''}">Request to Borrow</button>
+                `;
+                
+                // Initialize map for this item if location exists
+                if (hasLocation) {
+                    setTimeout(() => {
+                        initItemMap(item.id, parseFloat(item.latitude), parseFloat(item.longitude));
+                    }, 100);
+                }
+                
+                // Add event listener instead of inline onclick
+                const requestBtn = card.querySelector('.request-btn');
+                if (requestBtn && item.id) {
+                    requestBtn.addEventListener('click', function() {
+                        requestItem(item.id);
+                    });
+                }
+                
+                return card;
+            }
+
+            function initItemMap(itemId, itemLat, itemLng) {
+                const mapElement = document.getElementById(`map-${itemId}`);
+                if (!mapElement) return;
+
+                const map = L.map(`map-${itemId}`).setView([itemLat, itemLng], 13);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19
+                }).addTo(map);
+
+                // Add marker for item location (red marker)
+                const itemMarker = L.marker([itemLat, itemLng]).addTo(map);
+                itemMarker.bindPopup('Item Location').openPopup();
+
+                // Try to get user's current location
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const userLat = position.coords.latitude;
+                            const userLng = position.coords.longitude;
+                            
+                            // Add marker for user location (blue marker)
+                            const userMarker = L.marker([userLat, userLng]).addTo(map);
+                            userMarker.bindPopup('Your Location');
+
+                            // Fit map to show both locations
+                            const group = new L.featureGroup([itemMarker, userMarker]);
+                            map.fitBounds(group.getBounds().pad(0.1));
+
+                            // Calculate and display distance
+                            const distance = calculateDistance(userLat, userLng, itemLat, itemLng);
+                            const distanceText = distance < 1 
+                                ? `${(distance * 1000).toFixed(0)} meters away`
+                                : `${distance.toFixed(2)} km away`;
+                            
+                            L.popup()
+                                .setLatLng([(userLat + itemLat) / 2, (userLng + itemLng) / 2])
+                                .setContent(`Distance: ${distanceText}`)
+                                .openOn(map);
+                        },
+                        (error) => {
+                            console.log('Geolocation error:', error);
+                        }
+                    );
+                }
+            }
+
+            function calculateDistance(lat1, lon1, lat2, lon2) {
+                const R = 6371; // Radius of the Earth in km
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = 
+                    Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                return R * c;
+            }
+
+            window.showDirections = function(itemId, itemLat, itemLng) {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const userLat = position.coords.latitude;
+                            const userLng = position.coords.longitude;
+                            // Open directions in new tab (using OpenStreetMap)
+                            window.open(`https://www.openstreetmap.org/directions?from=${userLat},${userLng}&to=${itemLat},${itemLng}`, '_blank');
+                        },
+                        (error) => {
+                            alert('Unable to get your location. Opening map with item location.');
+                            window.open(`https://www.openstreetmap.org/?mlat=${itemLat}&mlon=${itemLng}&zoom=15`, '_blank');
+                        }
+                    );
+                } else {
+                    window.open(`https://www.openstreetmap.org/?mlat=${itemLat}&mlon=${itemLng}&zoom=15`, '_blank');
+                }
+            };
+
+            window.requestItem = async function(itemId) {
+                const userId = localStorage.getItem('userId');
+                if (!userId) {
+                    alert('Please login first');
+                    window.location.href = 'user-login.html';
+                    return;
+                }
+
+                if (!confirm('Send a request to borrow this item? The lender will be notified.')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch('http://localhost:3000/api/items/request', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ itemId, userId })
+                    });
+
+                    const data = await response.json();
+                    
+                    console.log('Request response:', data);
+                    
+                    if (response.ok) {
+                        alert('Request sent successfully! The lender has been notified.\n\nNotification sent to lender ID: ' + (data.lenderId || 'N/A'));
+                    } else {
+                        alert(data.message || 'Failed to send request');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                }
+            };
+
+            // Profile icon setup
+            const profileIcon = document.getElementById('profileIcon');
+            const profileIconInitials = document.getElementById('profileIconInitials');
+            const userName = localStorage.getItem('userName');
+            
+            if (profileIcon) {
+                profileIcon.addEventListener('click', function() {
+                    window.location.href = 'user-profile.html';
+                });
+            }
+
+            // Set profile icon initials
+            if (profileIconInitials && userName) {
+                const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                profileIconInitials.textContent = initials;
+            }
+        });
+    </script>
+</body>
+</html>

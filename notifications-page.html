@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* --- Dark & Gold Theme Variables --- */
+        :root {
+            --color-gold: #D4AF37;
+            --color-gold-bright: #FDE88A;
+            --color-gold-hover: #C09E31;
+            
+            --color-dark-bg: #121212;
+            --color-dark-card: #1E1E1E;
+            --color-dark-bg-animated: #1a1a1a;
+            
+            --color-text-body: #c0c0c0;
+            --color-text-on-gold: #1a1a1a;
+
+            --card-shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --card-shadow-gold-glow: 0 0 25px rgba(212, 175, 55, 0.15);
+            
+            --border-radius: 14px;
+            --border-radius-inner: 10px;
+        }
+
+        /* --- Global Resets and Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--color-text-body);
+            min-height: 100vh;
+            padding: 40px 20px;
+            
+            /* --- Animated Gradient Background --- */
+            background: linear-gradient(315deg, var(--color-dark-bg), var(--color-dark-bg-animated), var(--color-dark-bg));
+            background-size: 400% 400%;
+            animation: gradientDrift 15s ease infinite;
+        }
+
+        @keyframes gradientDrift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* --- Profile Icon Styling --- */
+        .profile-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--color-dark-card);
+            border: 2px solid var(--color-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow-dark);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .profile-icon:hover {
+            transform: scale(1.1);
+            box-shadow: var(--card-shadow-gold-glow);
+        }
+        
+        #profileIconInitials {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-gold-bright);
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 100%;
+            max-width: 800px; /* Wide for notifications */
+            margin: 0 auto;
+        }
+        
+        /* --- Page Header --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.6s ease-out 0.3s forwards;
+        }
+        
+        @keyframes fadeInSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            background: linear-gradient(to right, var(--color-gold-bright), var(--color-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        
+        .btn-link {
+            background: transparent;
+            border: none;
+            color: var(--color-gold-hover);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .btn-link:hover {
+            color: var(--color-gold-bright);
+            text-decoration: underline;
+        }
+        
+        /* --- Notifications Section --- */
+        .notifications-section {
+            background: var(--color-dark-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow-dark), var(--card-shadow-gold-glow);
+            padding: 10px 20px; /* Less padding for a list */
+            
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.6s ease-out 0.6s forwards;
+        }
+        
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* --- Notification Item Styling --- */
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 10px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-item:hover {
+            background: var(--color-dark-bg);
+        }
+        
+        /* --- Unread Styling --- */
+        .notification-item.unread {
+            background: rgba(212, 175, 55, 0.05); /* Faint gold bg */
+        }
+        
+        .notification-icon {
+            font-size: 1.5rem;
+            color: var(--color-gold);
+            padding-top: 5px;
+            flex-shrink: 0;
+            width: 30px;
+            text-align: center;
+        }
+        
+        .notification-item.read .notification-icon {
+            color: #555;
+        }
+        
+        .notification-content p {
+            font-size: 1rem;
+            color: #eee;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .notification-item.read .notification-content p {
+            color: var(--color-text-body);
+            font-weight: 400;
+        }
+        
+        .notification-content .timestamp {
+            font-size: 0.85rem;
+            color: var(--color-text-body);
+        }
+        
+        /* Loading / No items messages */
+        .loading, .no-items {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: var(--color-text-body);
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-icon" id="profileIcon" title="View Profile">
+        <span id="profileIconInitials">U</span>
+    </div>
+    <div class="container">
+        <div class="page-header">
+            <h1>My Notifications</h1>
+            <button class="btn btn-link" id="backDashboardBtn">Back to Dashboard</button>
+        </div>
+        <div class="notifications-section">
+            <div id="notificationsContainer" class="notifications-list">
+                <div class="loading">Loading notifications...</div>
+            </div>
+            <div id="noNotifications" class="no-items" style="display: none;">
+                <p>You have no notifications.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                alert('Please login first.');
+                window.location.href = 'user-login.html';
+                return;
+            }
+
+            const backBtn = document.getElementById('backDashboardBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    window.location.href = 'user-dashboard.html';
+                });
+            }
+
+            loadNotifications();
+
+            async function loadNotifications() {
+                try {
+                    const response = await fetch(`http://localhost:3000/api/notifications/${userId}`);
+                    if (!response.ok) {
+                        throw new Error('Failed to load notifications');
+                    }
+                    const data = await response.json();
+                    
+                    const container = document.getElementById('notificationsContainer');
+                    const noItems = document.getElementById('noNotifications');
+                    
+                    if (data.notifications && data.notifications.length > 0) {
+                        container.innerHTML = ''; // Clear loading
+                        // Sort: unread first, then by date
+                        data.notifications.sort((a, b) => {
+                            if (a.is_read !== b.is_read) {
+                                return a.is_read ? 1 : -1;
+                            }
+                            return new Date(b.created_at) - new Date(a.created_at);
+                        });
+                        
+                        data.notifications.forEach(n => {
+                            const notificationEl = createNotificationElement(n);
+                            container.appendChild(notificationEl);
+                        });
+                        noItems.style.display = 'none';
+                    } else {
+                        container.innerHTML = '';
+                        noItems.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error loading notifications:', error);
+                    document.getElementById('notificationsContainer').innerHTML = 
+                        `<div class="loading">Error loading notifications.</div>`;
+                }
+            }
+            
+            function createNotificationElement(notification) {
+                const item = document.createElement('div');
+                item.className = 'notification-item' + (notification.is_read ? ' read' : ' unread');
+                item.onclick = () => handleNotificationClick(notification);
+                
+                // Choose icon based on message
+                let iconClass = 'fa-solid fa-bell'; // Default
+                if (notification.message.includes('request')) {
+                    iconClass = 'fa-solid fa-hand-holding-hand';
+                } else if (notification.message.includes('approved')) {
+                    iconClass = 'fa-solid fa-check';
+                } else if (notification.message.includes('rejected')) {
+                    iconClass = 'fa-solid fa-times';
+                }
+
+                item.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <p>${escapeHtml(notification.message)}</p>
+                        <span class="timestamp">${new Date(notification.created_at).toLocaleString()}</span>
+                    </div>
+                `;
+                return item;
+            }
+            
+            async function handleNotificationClick(notification) {
+                if (!notification.is_read) {
+                    // Mark as read in UI
+                    const el = document.querySelector(`.notification-item[onclick*="${notification.id}"]`);
+                    if (el) {
+                        el.classList.remove('unread');
+                        el.classList.add('read');
+                    }
+                    // Mark as read in backend
+                    markAsRead(notification.id);
+                }
+                
+                // TODO: Add navigation logic if needed
+                // e.g., if it's about a request, go to a "my requests" page
+                console.log('Clicked notification:', notification);
+            }
+
+            async function markAsRead(notificationId) {
+                try {
+                    await fetch(`http://localhost:3000/api/notifications/${notificationId}/read`, {
+                        method: 'POST'
+                    });
+                } catch (error) {
+                    console.error('Error marking notification as read:', error);
+                }
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Auto-refresh notifications every 10 seconds
+            setInterval(loadNotifications, 10000);
+
+            // Profile icon setup
+            const profileIcon = document.getElementById('profileIcon');
+            const profileIconInitials = document.getElementById('profileIconInitials');
+            const userName = localStorage.getItem('userName');
+            
+            if (profileIcon) {
+                profileIcon.addEventListener('click', function() {
+                    window.location.href = 'user-profile.html';
+                });
+            }
+
+            // Set profile icon initials
+            if (profileIconInitials && userName) {
+                const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                profileIconInitials.textContent = initials;
+            }
+        });
+    </script>
+</body>
+</html>

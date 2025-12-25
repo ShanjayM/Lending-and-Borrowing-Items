@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Dark & Gold Theme Variables --- */
+        :root {
+            --color-gold: #D4AF37;
+            --color-gold-bright: #FDE88A;
+            --color-gold-hover: #C09E31;
+            
+            --color-dark-bg: #121212;
+            --color-dark-card: #1E1E1E;
+            --color-dark-bg-animated: #1a1a1a;
+            
+            --color-text-body: #c0c0c0;
+            --color-text-on-gold: #1a1a1a;
+
+            --card-shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --card-shadow-gold-glow: 0 0 25px rgba(212, 175, 55, 0.15);
+            
+            --border-radius: 14px;
+        }
+
+        /* --- Global Resets and Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--color-text-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            
+            /* --- Animated Gradient Background --- */
+            background: linear-gradient(315deg, var(--color-dark-bg), var(--color-dark-bg-animated), var(--color-dark-bg));
+            background-size: 400% 400%;
+            animation: gradientDrift 15s ease infinite;
+        }
+
+        @keyframes gradientDrift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* --- NEW: Profile Icon Styling --- */
+        .profile-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--color-dark-card);
+            border: 2px solid var(--color-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--card-shadow-dark);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .profile-icon:hover {
+            transform: scale(1.1);
+            box-shadow: var(--card-shadow-gold-glow);
+        }
+        
+        #profileIconInitials {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-gold-bright);
+        }
+
+        /* --- Main Card Styling --- */
+        .container {
+            width: 100%;
+            max-width: 600px; /* Wider for dashboard */
+        }
+        
+        /* Renamed .dashboard-card to .welcome-card */
+        .welcome-card { 
+            background: var(--color-dark-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow-dark), var(--card-shadow-gold-glow);
+            padding: 40px 50px;
+            text-align: center;
+            border-top: 3px solid var(--color-gold);
+            overflow: hidden; 
+            
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.6s ease-out 0.3s forwards;
+        }
+        
+        @keyframes fadeInSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .welcome-card h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            
+            /* Golden Gradient Text */
+            background: linear-gradient(to right, var(--color-gold-bright), var(--color-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        
+        .welcome-card p {
+            font-size: 1.1rem;
+            color: var(--color-text-body);
+            margin-bottom: 30px;
+        }
+        
+        .welcome-card p #userName {
+            font-weight: 600;
+            color: var(--color-gold-bright);
+        }
+        
+        /* --- Dashboard Options/Actions Styling --- */
+        .dashboard-options, .dashboard-actions {
+            display: flex;
+            flex-direction: column; /* Stack on mobile */
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-actions {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #333; /* Separator */
+            margin-bottom: 0; /* No margin on last element */
+        }
+
+        /* --- Button Styling --- */
+        .btn {
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        /* Large buttons for main actions */
+        .btn-large {
+            padding: 18px 20px;
+            font-size: 1.1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--color-gold);
+            color: var(--color-text-on-gold);
+            border: 1px solid var(--color-gold);
+        }
+        
+        /* Shine Effect */
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(253, 232, 138, 0.5), transparent);
+            transform: skewX(-25deg);
+            transition: left 0s;
+        }
+        
+        .btn-primary:not(:disabled):hover::before {
+            animation: shine 0.75s ease-out;
+        }
+        
+        .btn-primary:not(:disabled):hover {
+            background-color: var(--color-gold-hover);
+            border-color: var(--color-gold-hover);
+            transform: scale(1.03);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+        }
+        
+        @keyframes shine {
+            100% { left: 150%; }
+        }
+
+        /* Secondary (Borrower) Button */
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--color-gold);
+            border: 1px solid var(--color-gold);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-gold);
+            color: var(--color-text-on-gold);
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+        
+        /* Link (Logout) Button */
+        .btn-link {
+            background: transparent;
+            border: none;
+            color: var(--color-gold-hover);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 10px; /* Make it easier to click */
+        }
+        
+        .btn-link:hover {
+            color: var(--color-gold-bright);
+            text-decoration: underline;
+        }
+        
+        /* --- NEW: Notification Badge Styling --- */
+        .notification-badge {
+            background-color: #E53935; /* Red */
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            position: relative;
+            top: -2px;
+            margin-left: 5px;
+            border: 1px solid var(--color-dark-card);
+        }
+
+        /* --- Responsive Design --- */
+        @media (min-width: 600px) {
+            .dashboard-options {
+                flex-direction: row; /* Side-by-side on desktop */
+            }
+            .dashboard-actions {
+                 flex-direction: row;
+                 justify-content: space-between;
+                 align-items: center;
+            }
+            .btn {
+                width: auto;
+            }
+            .dashboard-actions .btn {
+                flex: 1; /* Make buttons in this group share space */
+            }
+            .dashboard-actions .btn-link {
+                 flex: 0; /* Don't let link grow */
+                 width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-icon" id="profileIcon" title="View Profile">
+        <span id="profileIconInitials">U</span>
+    </div>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1>User Dashboard</h1>
+            <p>Welcome, <span id="userName"></span>!</p>
+            <div class="dashboard-options">
+                <button class="btn btn-primary btn-large" id="lenderBtn">Lender Page</button>
+                <button class="btn btn-secondary btn-large" id="borrowerBtn">Borrower Page</button>
+            </div>
+            <div class="dashboard-actions">
+                <button class="btn btn-primary" id="notificationsBtn">
+                    Notifications <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                </button>
+                <button class="btn btn-link" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const lenderBtn = document.getElementById('lenderBtn');
+            const borrowerBtn = document.getElementById('borrowerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const notificationsBtn = document.getElementById('notificationsBtn');
+            const userNameSpan = document.getElementById('userName');
+
+            // User auth check
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            if (!userId) {
+                alert('Please login first.');
+                window.location.href = 'user-login.html';
+                return;
+            }
+
+            // Set user name
+            if (userName) {
+                userNameSpan.textContent = userName;
+            }
+
+            // Button event listeners
+            if (lenderBtn) {
+                lenderBtn.addEventListener('click', function() {
+                    window.location.href = 'lender-page.html';
+                });
+            }
+            if (borrowerBtn) {
+                borrowerBtn.addEventListener('click', function() {
+                    window.location.href = 'borrower-page.html';
+                });
+            }
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    localStorage.removeItem('userId');
+                    localStorage.removeItem('userName');
+                    localStorage.removeItem('userEmail');
+                    alert('Logged out successfully');
+                    window.location.href = 'user-login.html';
+                });
+            }
+            if (notificationsBtn) {
+                notificationsBtn.addEventListener('click', function() {
+                    window.location.href = 'notifications-page.html';
+                });
+            }
+
+            // Load notification count
+            async function loadNotificationCount() {
+                const notificationBadge = document.getElementById('notificationBadge');
+                if (!notificationBadge) return;
+
+                try {
+                    const response = await fetch(`http://localhost:3000/api/notifications/${userId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        const unreadCount = data.notifications.filter(n => !n.is_read).length;
+                        if (unreadCount > 0) {
+                            notificationBadge.textContent = unreadCount;
+                            notificationBadge.style.display = 'inline-block';
+                        } else {
+                            notificationBadge.style.display = 'none';
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading notification count:', error);
+                }
+            }
+
+            if (userId) {
+                loadNotificationCount();
+                // Refresh notification count every 5 seconds
+                setInterval(loadNotificationCount, 5000);
+            }
+
+            // Profile icon setup
+            const profileIcon = document.getElementById('profileIcon');
+            const profileIconInitials = document.getElementById('profileIconInitials');
+            
+            if (profileIcon) {
+                profileIcon.addEventListener('click', function() {
+                    window.location.href = 'user-profile.html';
+                });
+            }
+
+            // Set profile icon initials
+            if (profileIconInitials && userName) {
+                const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                profileIconInitials.textContent = initials;
+            }
+        });
+    </script>
+</body>
+</html>

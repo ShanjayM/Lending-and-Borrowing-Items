@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* --- Dark & Gold Theme Variables --- */
+        :root {
+            --color-gold: #D4AF37;
+            --color-gold-bright: #FDE88A;
+            --color-gold-hover: #C09E31;
+            
+            --color-dark-bg: #121212;
+            --color-dark-card: #1E1E1E;
+            --color-dark-bg-animated: #1a1a1a;
+            
+            --color-text-body: #c0c0c0;
+            --color-text-on-gold: #1a1a1a;
+            --color-text-dim: #888;
+            
+            --color-success: #28a745;
+            --color-danger: #dc3545;
+            --color-success-hover: #218838;
+            --color-danger-hover: #c82333;
+
+            --card-shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --card-shadow-gold-glow: 0 0 25px rgba(212, 175, 55, 0.15);
+        }
+
+        /* --- General Styles --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-dark-bg);
+            color: var(--color-text-body);
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--color-gold);
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            color: var(--color-gold);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* --- Page-Specific Title (Used for sub-sections) --- */
+        h2 {
+            color: var(--color-gold-bright);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--color-gold-hover);
+            padding-bottom: 10px;
+        }
+        
+        /* --- NEW: Style for the count display --- */
+        .count-display {
+            color: var(--color-text-dim);
+            margin: -5px 0 20px 0;
+            font-weight: 400;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--color-gold);
+            border: 1px solid var(--color-gold);
+        }
+        .btn-outline:hover {
+            background-color: var(--color-gold);
+            color: var(--color-text-on-gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: var(--color-danger);
+            border: 1px solid var(--color-danger);
+        }
+        .btn-danger:hover {
+            background-color: var(--color-danger);
+            color: var(--color-text-body);
+        }
+        
+        .btn-success {
+            background-color: transparent;
+            color: var(--color-success);
+            border: 1px solid var(--color-success);
+        }
+        .btn-success:hover {
+            background-color: var(--color-success);
+            color: var(--color-text-body);
+        }
+
+
+        /* --- User List Card --- */
+        .user-list-container {
+            background-color: var(--color-dark-card);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: var(--card-shadow-dark);
+            border-top: 2px solid var(--color-gold);
+            animation: fadeInUp 0.7s ease-out;
+        }
+
+        .user-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 15px;
+            border-bottom: 1px solid #333;
+            transition: background-color 0.3s;
+        }
+        .user-item:last-child {
+            border-bottom: none;
+        }
+        .user-item:hover {
+            background-color: #252525;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info i {
+            font-size: 24px;
+            color: var(--color-gold);
+            margin-right: 20px;
+            width: 30px;
+            text-align: center;
+        }
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .user-name {
+            font-size: 1.1em;
+            font-weight: 500;
+            color: var(--color-text-body);
+        }
+        .user-email {
+            font-size: 0.9em;
+            color: var(--color-text-dim);
+        }
+        .user-phone {
+            font-size: 0.9em;
+            color: var(--color-text-dim);
+            font-style: italic;
+        }
+
+        .user-actions .btn {
+            margin-left: 10px;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .message {
+            text-align: center;
+            padding: 30px;
+            font-size: 1.1em;
+            color: var(--color-text-dim);
+            font-style: italic;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Admin Panel</h1>
+            <div>
+                <button class="btn btn-outline" id="backHomeBtn" style="margin-right: 10px;">Back to Home</button>
+                <button class="btn btn-danger" id="logoutAdminBtn">Logout</button>
+            </div>
+        </div>
+
+        <div class="user-list-container">
+            <h2>Pending User Approvals</h2>
+            
+            <h3 id="pendingUserCountDisplay" class="count-display">Loading pending users...</h3>
+            
+            <ul id="pendingUsersContainer" class="user-list">
+                </ul>
+            <div id="loadingMessage" class="message">Loading pending users...</div>
+            <div id="noUsersMessage" class="message" style="display: none;">No pending users to approve.</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check admin login status
+            if (localStorage.getItem('adminLoggedIn') !== 'true') {
+                alert('Access denied. Please login as admin.');
+                window.location.href = 'admin-login.html';
+                return;
+            }
+
+            // Load users on page load
+            loadPendingUsers();
+
+            // --- THIS FUNCTION HAS BEEN MODIFIED ---
+            async function loadPendingUsers() {
+                // Get the new count display element
+                const countDisplay = document.getElementById('pendingUserCountDisplay');
+                
+                try {
+                    const response = await fetch('http://localhost:3000/api/admin/pending-users');
+                    const data = await response.json();
+                    
+                    const container = document.getElementById('pendingUsersContainer');
+                    const loadingMessage = document.getElementById('loadingMessage');
+                    const noUsersMessage = document.getElementById('noUsersMessage');
+
+                    loadingMessage.style.display = 'none';
+                    container.innerHTML = '';
+
+                    if (data.users && data.users.length > 0) {
+                        // ** Update count on success **
+                        const count = data.users.length;
+                        countDisplay.textContent = `Found ${count} user${count > 1 ? 's' : ''} pending approval.`;
+                        countDisplay.style.color = 'var(--color-gold)'; // Active color
+
+                        noUsersMessage.style.display = 'none';
+                        data.users.forEach(user => {
+                            const userItem = createUserItem(user);
+                            container.appendChild(userItem);
+                        });
+                    } else {
+                        // ** Update count when no users are found **
+                        countDisplay.textContent = 'No pending users to approve.';
+                        countDisplay.style.color = 'var(--color-text-dim)'; // Subtle color
+
+                        noUsersMessage.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error loading pending users:', error);
+                    loadingMessage.textContent = 'Error loading users. Please try again.';
+                    
+                    // ** Update count on error **
+                    countDisplay.textContent = 'Could not load pending users.';
+                    countDisplay.style.color = 'var(--color-danger)'; // Error color
+                }
+            }
+
+            function createUserItem(user) {
+                const li = document.createElement('li');
+                li.className = 'user-item';
+                li.setAttribute('data-user-id', user.id);
+
+                const escapeHtml = (text) => {
+                    if (!text) return '';
+                    const div = document.createElement('div');
+                    div.textContent = text;
+                    return div.innerHTML;
+                };
+
+                const phone = user.phone_number ? `(${escapeHtml(user.phone_number)})` : '(No phone number)';
+                
+                li.innerHTML = `
+                    <div class="user-info">
+                        <i class="fas fa-user-clock"></i>
+                        <div class="user-details">
+                            <span class="user-name">${escapeHtml(user.full_name || 'N/A')}</span>
+                            <span class="user-email">${escapeHtml(user.email || 'N/A')}</span>
+                            <span class="user-phone">${phone}</span>
+                        </div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="btn btn-success" data-action="approve">Approve</button>
+                        <button class="btn btn-danger" data-action="reject">Reject</button>
+                    </div>
+                `;
+
+                // Add event listeners for buttons
+                li.querySelector('[data-action="approve"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Are you sure you want to APPROVE this user?\n\nName: ${user.full_name}\nEmail: ${user.email}`)) {
+                        approveUser(user.id);
+                    }
+                });
+
+                li.querySelector('[data-action="reject"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Are you sure you want to REJECT this user?\n\nName: ${user.full_name}\nEmail: ${user.email}`)) {
+                        rejectUser(user.id);
+                    }
+                });
+
+                return li;
+            }
+
+            // --- Approve User Function ---
+            window.approveUser = async function(userId) {
+                try {
+                    const response = await fetch('http://localhost:3000/api/admin/approve-user', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userId })
+                    });
+
+                    const data = await response.json();
+                    if (response.ok) {
+                        alert('User approved successfully!');
+                        loadPendingUsers(); // Refresh the list
+                    } else {
+                        alert(data.message || 'Failed to approve user');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                }
+            };
+
+            // --- Reject User Function ---
+            window.rejectUser = async function(userId) {
+                try {
+                    const response = await fetch('http://localhost:3000/api/admin/reject-user', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ userId })
+                    });
+
+                    const data = await response.json();
+                    if (response.ok) {
+                        alert('User rejected successfully!');
+                        loadPendingUsers(); // Refresh the list
+                    } else {
+                        alert(data.message || 'Failed to reject user');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                }
+            };
+
+            // Back to home button
+            const backHomeBtn = document.getElementById('backHomeBtn');
+            if (backHomeBtn) {
+                backHomeBtn.addEventListener('click', function() {
+                    window.location.href = 'index.html';
+                });
+            }
+
+            // Logout button
+            const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+            if (logoutAdminBtn) {
+                logoutAdminBtn.addEventListener('click', function() {
+                    localStorage.removeItem('adminLoggedIn');
+                    localStorage.removeItem('adminUsername');
+                    alert('Logged out successfully');
+                    window.location.href = 'admin-login.html';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

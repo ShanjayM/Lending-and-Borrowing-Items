@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* --- Dark & Gold Theme Variables --- */
+        :root {
+            --color-gold: #D4AF37;
+            --color-gold-bright: #FDE88A;
+            --color-gold-hover: #C09E31;
+            
+            --color-dark-bg: #121212;
+            --color-dark-card: #1E1E1E;
+            --color-dark-bg-animated: #1a1a1a;
+            
+            --color-text-body: #c0c0c0;
+            --color-text-label: #888;
+            --color-text-on-gold: #1a1a1a;
+
+            --card-shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --card-shadow-gold-glow: 0 0 25px rgba(212, 175, 55, 0.15);
+            
+            --border-radius: 14px;
+        }
+
+        /* --- Global Resets and Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--color-text-body);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 40px 20px;
+            
+            /* --- Animated Gradient Background --- */
+            background: linear-gradient(315deg, var(--color-dark-bg), var(--color-dark-bg-animated), var(--color-dark-bg));
+            background-size: 400% 400%;
+            animation: gradientDrift 15s ease infinite;
+        }
+
+        @keyframes gradientDrift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        /* --- NEW: Themed Page Header --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.6s ease-out 0.3s forwards;
+        }
+        
+        @keyframes fadeInSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            background: linear-gradient(to right, var(--color-gold-bright), var(--color-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        
+        .btn-link {
+            background: transparent;
+            border: none;
+            color: var(--color-gold-hover);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .btn-link:hover {
+            color: var(--color-gold-bright);
+            text-decoration: underline;
+        }
+        
+        /* --- NEW: Themed Profile Section --- */
+        .profile-section {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.6s ease-out 0.6s forwards;
+        }
+        
+        .profile-card {
+            background: var(--color-dark-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow-dark), var(--card-shadow-gold-glow);
+            border-top: 3px solid var(--color-gold);
+            overflow: hidden; 
+            padding: 40px 50px;
+            text-align: center; /* Center avatar and name */
+        }
+        
+        /* --- NEW: Themed Profile Avatar --- */
+        .profile-avatar {
+            margin-bottom: 25px;
+        }
+        
+        .avatar-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--color-dark-bg);
+            border: 4px solid var(--color-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+        
+        #avatarInitials {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--color-gold-bright);
+        }
+        
+        /* --- NEW: Themed Profile Details --- */
+        .profile-details h2 {
+            font-weight: 600;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+        
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: left; /* Align info rows to the left */
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
+            background: var(--color-dark-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border-left: 3px solid var(--color-gold-hover);
+            font-size: 1rem;
+        }
+        
+        .info-label {
+            color: var(--color-text-label);
+            font-weight: 600;
+            width: 130px; /* Consistent label width */
+            flex-shrink: 0;
+        }
+        
+        .info-value {
+            color: #eee;
+            word-break: break-all;
+        }
+        
+        /* Special styling for status */
+        .info-value.status-pending {
+            color: #FFC107; /* Amber */
+            font-weight: 600;
+        }
+        .info-value.status-approved {
+            color: #4CAF50; /* Green */
+            font-weight: 600;
+        }
+        .info-value.status-rejected {
+            color: #F44336; /* Red */
+            font-weight: 600;
+        }
+        
+        /* --- Responsive Design --- */
+        @media (max-width: 600px) {
+            .profile-card {
+                padding: 30px 25px;
+            }
+            .info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            .info-label {
+                width: auto;
+                font-size: 0.8rem;
+                text-transform: uppercase;
+            }
+            .info-value {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>My Profile</h1>
+            <button class="btn btn-link" id="backDashboardBtn">Back to Dashboard</button>
+        </div>
+        
+        <div class="profile-section">
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <div class="avatar-circle">
+                        <span id="avatarInitials">U</span>
+                    </div>
+                </div>
+                
+                <div class="profile-details">
+                    <h2 id="profileName">Loading...</h2>
+                    <div class="profile-info">
+                        <div class="info-row">
+                            <span class="info-label">Email</span>
+                            <span class="info-value" id="profileEmail">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Phone</span>
+                            <span class="info-value" id="profilePhone">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Status</span>
+                            <span class="info-value" id="profileStatus">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Member Since</span>
+                            <span class="info-value" id="profileCreatedAt">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                alert('Please login first.');
+                window.location.href = 'user-login.html';
+                return;
+            }
+
+            // Back button
+            const backBtn = document.getElementById('backDashboardBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    window.location.href = 'user-dashboard.html';
+                });
+            }
+
+            loadProfile();
+
+            async function loadProfile() {
+                try {
+                    const response = await fetch(`http://localhost:3000/api/users/${userId}`);
+                    if (!response.ok) {
+                        throw new Error('Failed to load profile');
+                    }
+                    const user = await response.json();
+
+                    if (user) {
+                        document.getElementById('profileName').textContent = user.name || 'User';
+                        document.getElementById('profileEmail').textContent = user.email || 'Not provided';
+                        document.getElementById('profilePhone').textContent = user.phone || 'Not provided';
+                        
+                        // Status styling
+                        const statusEl = document.getElementById('profileStatus');
+                        statusEl.textContent = user.status ? user.status.charAt(0).toUpperCase() + user.status.slice(1) : 'Unknown';
+                        statusEl.classList.remove('status-pending', 'status-approved', 'status-rejected');
+                        if (user.status === 'pending') {
+                            statusEl.classList.add('status-pending');
+                        } else if (user.status === 'approved') {
+                            statusEl.classList.add('status-approved');
+                        } else if (user.status === 'rejected') {
+                            statusEl.classList.add('status-rejected');
+                        }
+                        
+                        document.getElementById('profileCreatedAt').textContent = user.created_at ? new Date(user.created_at).toLocaleDateString() : 'Not available';
+                        
+                        const initials = (user.name || 'U').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        document.getElementById('avatarInitials').textContent = initials;
+                    }
+                } catch (error) {
+                    console.error('Error loading profile:', error);
+                    // Fallback to localStorage data
+                    const userName = localStorage.getItem('userName');
+                    const userEmail = localStorage.getItem('userEmail');
+                    
+                    if (userName) {
+                        document.getElementById('profileName').textContent = userName;
+                        const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        document.getElementById('avatarInitials').textContent = initials;
+                    }
+                    if (userEmail) {
+                        document.getElementById('profileEmail').textContent = userEmail;
+                    } else {
+                        document.getElementById('profileEmail').textContent = 'Not provided';
+                    }
+                    document.getElementById('profilePhone').textContent = 'Not provided';
+                    document.getElementById('profileStatus').textContent = 'Unknown';
+                    document.getElementById('profileCreatedAt').textContent = 'Not available';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
